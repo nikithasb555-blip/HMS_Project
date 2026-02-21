@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>HMS - Complete Working Version</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: white;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 50px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 0 0 20px 20px;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 2.5em;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        #welcomeMessage {
+            font-size: 1.2em;
+            color: #51cf66;
+        }
+        #logoutBtn {
+            background: linear-gradient(135deg, #e73c7e, #ff6b6b);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        #logoutBtn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(231, 60, 126, 0.3);
+        }
+        .main-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .module-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        .tab-button {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        .tab-button:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        .tab-button.active {
+            background: #51cf66;
+            color: white;
+        }
+        .module-content {
+            display: none;
+            background: rgba(30, 30, 50, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            color: white;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .module-content.active {
+            display: block;
+            animation: slideIn 0.5s ease-out;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .module-content h2 {
+            margin-top: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 20px;
+            font-size: 2em;
+        }
+        .symptom-checker {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .symptom-checker h3 {
+            margin-top: 0;
+            color: #51cf66;
+            margin-bottom: 20px;
+        }
+        .symptoms-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .symptoms-options label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: #fff;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.05);
+            transition: background 0.3s ease;
+        }
+        .symptoms-options label:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        .symptoms-options input[type="checkbox"] {
+            width: auto;
+            margin: 0;
+            accent-color: #51cf66;
+        }
+        .check-btn, .create-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            width: 100%;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .check-btn:hover, .create-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+        .check-btn::before, .create-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+        .check-btn:hover::before, .create-btn:hover::before {
+            left: 100%;
+        }
+        .symptom-result {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .symptom-result h4 {
+            margin-top: 0;
+            color: #51cf66;
+            margin-bottom: 15px;
+        }
+        .action-btn {
+            background: #339af0;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 5px;
+            margin-right: 10px;
+        }
+        .action-btn:hover {
+            background: #228be6;
+        }
+        .severity-serious {
+            color: #ff6b6b;
+            font-weight: bold;
+            border: 2px solid #ff6b6b;
+            padding: 10px;
+            border-radius: 5px;
+            background: rgba(255, 107, 107, 0.1);
+        }
+        .severity-moderate {
+            color: #ffd43b;
+            font-weight: bold;
+            border: 2px solid #ffd43b;
+            padding: 10px;
+            border-radius: 5px;
+            background: rgba(255, 212, 59, 0.1);
+        }
+        .severity-mild {
+            color: #51cf66;
+            font-weight: bold;
+            border: 2px solid #51cf66;
+            padding: 10px;
+            border-radius: 5px;
+            background: rgba(81, 207, 102, 0.1);
+        }
+        .form-row {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            flex: 1;
+            text-align: left;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #fff;
+        }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 14px;
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+        }
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: #667eea;
+            outline: none;
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.3);
+            transform: translateY(-2px);
+        }
+        .form-group input::placeholder,
+        .form-group textarea::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+        .module-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(5px);
+        }
+        .module-section h3 {
+            margin-top: 0;
+            background: linear-gradient(135deg, #23a6d5, #23d5ab);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+        .record-item {
+            background: rgba(255, 255, 255, 0.1);
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 10px;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .record-item h4 {
+            margin: 0 0 10px 0;
+            color: #667eea;
+        }
+        .record-item p {
+            margin: 5px 0;
+            color: rgba(255, 255, 255, 0.9);
+        }
+        .record-item strong {
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Hospital Management System</h1>
+        <div class="user-info">
+            <span id="welcomeMessage">Welcome Admin!</span>
+            <button id="logoutBtn" onclick="logout()">Logout</button>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="module-tabs">
+            <button class="tab-button active" onclick="showModule('home')">🏠 Home</button>
+            <button class="tab-button" onclick="showModule('patients')">👥 Patients</button>
+            <button class="tab-button" onclick="showModule('doctors')">👨‍⚕️ Doctors</button>
+            <button class="tab-button" onclick="showModule('appointments')">📅 Appointments</button>
+            <button class="tab-button" onclick="showModule('billing')">💰 Billing</button>
+            <button class="tab-button" onclick="showModule('pharmacy')">💊 Pharmacy</button>
+            <button class="tab-button" onclick="showModule('reports')">📊 Reports</button>
+        </div>
+
+        <!-- Home Module -->
+        <div id="home-module" class="module-content active">
+            <h2>Hospital Management System</h2>
+            <div class="symptom-checker">
+                <h3>🩺 Symptom Checker</h3>
+                <form id="symptomForm">
+                    <div class="symptoms-options">
+                        <label><input type="checkbox" name="home-symptoms" value="fever"> Fever</label>
+                        <label><input type="checkbox" name="home-symptoms" value="cough"> Cough</label>
+                        <label><input type="checkbox" name="home-symptoms" value="headache"> Headache</label>
+                        <label><input type="checkbox" name="home-symptoms" value="chest_pain"> Chest Pain</label>
+                        <label><input type="checkbox" name="home-symptoms" value="stomach_pain"> Stomach Pain</label>
+                        <label><input type="checkbox" name="home-symptoms" value="nausea"> Nausea</label>
+                        <label><input type="checkbox" name="home-symptoms" value="fatigue"> Fatigue</label>
+                        <label><input type="checkbox" name="home-symptoms" value="dizziness"> Dizziness</label>
+                        <label><input type="checkbox" name="home-symptoms" value="shortness_breath"> Shortness of Breath</label>
+                    </div>
+                    <button type="submit" class="check-btn">Check Symptoms</button>
+                </form>
+                <div id="symptom-result" class="symptom-result" style="display:none;">
+                    <h4>📋 Assessment Result</h4>
+                    <div id="recommendation-content"></div>
+                    <div id="action-buttons"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Patients Module -->
+        <div id="patients-module" class="module-content">
+            <h2>Patients Management</h2>
+            <div class="module-section">
+                <h3>Add New Patient</h3>
+                <form id="patientForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Patient Name:</label>
+                            <input type="text" id="patientName" placeholder="Enter patient name" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Age:</label>
+                            <input type="number" id="patientAge" placeholder="Enter age" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Gender:</label>
+                            <select id="patientGender" required>
+                                <option value="">Select Gender</option>
+                                <option value="male">Male</option>
+                                <option value="female">Female</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Phone:</label>
+                            <input type="tel" id="patientPhone" placeholder="Enter phone number" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="create-btn">Add Patient</button>
+                </form>
+            </div>
+            <div class="module-section">
+                <h3>Patient Records</h3>
+                <div id="patientList">
+                    <div style="color: #51cf66;">No patients added yet.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Doctors Module -->
+        <div id="doctors-module" class="module-content">
+            <h2>Doctors Directory</h2>
+            <div class="module-section">
+                <h3>Add New Doctor</h3>
+                <form id="doctorForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Doctor Name:</label>
+                            <input type="text" id="doctorName" placeholder="Enter doctor name" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Specialization:</label>
+                            <input type="text" id="doctorSpecialization" placeholder="Enter specialization" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Department:</label>
+                            <select id="doctorDepartment" required>
+                                <option value="">Select Department</option>
+                                <option value="cardiology">Cardiology</option>
+                                <option value="neurology">Neurology</option>
+                                <option value="pediatrics">Pediatrics</option>
+                                <option value="orthopedics">Orthopedics</option>
+                                <option value="general">General Medicine</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Experience (years):</label>
+                            <input type="number" id="doctorExperience" placeholder="Enter experience" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="create-btn">Add Doctor</button>
+                </form>
+            </div>
+            <div class="module-section">
+                <h3>Doctor Records</h3>
+                <div id="doctorList">
+                    <div style="color: #51cf66;">No doctors added yet.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Appointments Module -->
+        <div id="appointments-module" class="module-content">
+            <h2>Appointments</h2>
+            <div class="module-section">
+                <h3>Create New Appointment</h3>
+                <form id="appointmentForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Appointment Name:</label>
+                            <input type="text" id="appointmentName" placeholder="Enter appointment name" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Doctor Name:</label>
+                            <input type="text" id="appointmentDoctor" placeholder="Enter doctor name" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Date & Time:</label>
+                            <input type="datetime-local" id="appointmentDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Appointment Type:</label>
+                            <select id="appointmentType" required>
+                                <option value="">Select Type</option>
+                                <option value="regular">Regular Checkup</option>
+                                <option value="emergency">Emergency</option>
+                                <option value="followup">Follow-up</option>
+                                <option value="consultation">Consultation</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Additional Notes:</label>
+                        <textarea id="appointmentNotes" placeholder="Enter any additional notes..."></textarea>
+                    </div>
+                    <button type="submit" class="create-btn">Create Appointment</button>
+                </form>
+            </div>
+            <div class="module-section">
+                <h3>Appointment Records</h3>
+                <div id="appointmentList">
+                    <div style="color: #51cf66;">No appointments created yet.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Billing Module -->
+        <div id="billing-module" class="module-content">
+            <h2>Billing System</h2>
+            <div class="module-section">
+                <h3>Create New Bill</h3>
+                <form id="billingForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Patient Name:</label>
+                            <input type="text" id="billingPatient" placeholder="Enter patient name" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Amount:</label>
+                            <input type="number" id="billingAmount" step="0.01" placeholder="Enter amount" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Description:</label>
+                        <textarea id="billingDescription" placeholder="Enter bill description..."></textarea>
+                    </div>
+                    <button type="submit" class="create-btn">Create Bill</button>
+                </form>
+            </div>
+            <div class="module-section">
+                <h3>Billing Records</h3>
+                <div id="billingList">
+                    <div style="color: #51cf66;">No bills created yet.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pharmacy Module -->
+        <div id="pharmacy-module" class="module-content">
+            <h2>Pharmacy System</h2>
+            <div class="module-section">
+                <h3>Order Medicine</h3>
+                <form id="pharmacyForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Medicine Name:</label>
+                            <select id="pharmacyMedicine" required>
+                                <option value="">Select Medicine</option>
+                                <option value="Paracetamol">Paracetamol</option>
+                                <option value="Ibuprofen">Ibuprofen</option>
+                                <option value="Aspirin">Aspirin</option>
+                                <option value="Cough Syrup">Cough Syrup</option>
+                                <option value="Antacid">Antacid</option>
+                                <option value="Anti-nausea">Anti-nausea</option>
+                                <option value="Vitamin C">Vitamin C</option>
+                                <option value="Iron supplements">Iron supplements</option>
+                                <option value="Vitamin B12">Vitamin B12</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Quantity:</label>
+                            <input type="number" id="pharmacyQuantity" placeholder="Enter quantity" required min="1" value="1">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Dosage:</label>
+                            <input type="text" id="pharmacyDosage" placeholder="Enter dosage (e.g., 500mg)" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Price per Unit:</label>
+                            <input type="number" id="pharmacyPrice" step="0.01" placeholder="Enter price per unit" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Prescribed by:</label>
+                        <input type="text" id="pharmacyDoctor" placeholder="Enter doctor name" required>
+                    </div>
+                    <button type="submit" class="create-btn">Order Medicine</button>
+                </form>
+            </div>
+            <div class="module-section">
+                <h3>Pharmacy Orders</h3>
+                <div id="pharmacyList">
+                    <div style="color: #51cf66;">No orders placed yet.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reports Module -->
+        <div id="reports-module" class="module-content">
+            <h2>Reports & Analytics</h2>
+            <div class="module-section">
+                <h3>📊 Generate Reports</h3>
+                <p>Select a report type to generate and download a PDF report.</p>
+                
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-top: 20px;">
+                    <button class="create-btn" onclick="generatePatientReport()">
+                        👥 Patients Report
+                    </button>
+                    <button class="create-btn" onclick="generateDoctorReport()">
+                        👨‍⚕️ Doctors Report
+                    </button>
+                    <button class="create-btn" onclick="generateAppointmentReport()">
+                        📅 Appointments Report
+                    </button>
+                    <button class="create-btn" onclick="generateBillingReport()">
+                        💰 Billing Report
+                    </button>
+                    <button class="create-btn" onclick="generatePharmacyReport()">
+                        💊 Pharmacy Report
+                    </button>
+                    <button class="create-btn" onclick="generateComprehensiveReport()">
+                        📋 Comprehensive Report
+                    </button>
+                </div>
+            </div>
+            
+            <div class="module-section">
+                <h3>📈 System Statistics</h3>
+                <div id="statistics" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-top: 20px;">
+                    <div class="record-item">
+                        <h4>👥 Total Patients</h4>
+                        <p style="font-size: 2em; color: #51cf66;" id="totalPatients">0</p>
+                    </div>
+                    <div class="record-item">
+                        <h4>👨‍⚕️ Total Doctors</h4>
+                        <p style="font-size: 2em; color: #339af0;" id="totalDoctors">0</p>
+                    </div>
+                    <div class="record-item">
+                        <h4>📅 Total Appointments</h4>
+                        <p style="font-size: 2em; color: #ffd43b;" id="totalAppointments">0</p>
+                    </div>
+                    <div class="record-item">
+                        <h4>💰 Total Revenue</h4>
+                        <p style="font-size: 2em; color: #ff6b6b;" id="totalRevenue">$0</p>
+                    </div>
+                    <div class="record-item">
+                        <h4>💊 Pharmacy Orders</h4>
+                        <p style="font-size: 2em; color: #845ef7;" id="totalPharmacyOrders">0</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        console.log('=== HMS COMPLETE VERSION - LOADED ===');
+        
+        // Data storage
+        let patients = [];
+        let doctors = [];
+        let appointments = [];
+        let bills = [];
+        let pharmacyOrders = [];
+
+        // Initialize event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            // Symptom checker
+            const symptomForm = document.getElementById('symptomForm');
+            if (symptomForm) {
+                symptomForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    checkSymptoms();
+                });
+            }
+
+            // Patient form
+            const patientForm = document.getElementById('patientForm');
+            if (patientForm) {
+                patientForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    addPatient();
+                });
+            }
+
+            // Doctor form
+            const doctorForm = document.getElementById('doctorForm');
+            if (doctorForm) {
+                doctorForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    addDoctor();
+                });
+            }
+
+            // Appointment form
+            const appointmentForm = document.getElementById('appointmentForm');
+            if (appointmentForm) {
+                appointmentForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    createAppointment();
+                });
+            }
+
+            // Billing form
+            const billingForm = document.getElementById('billingForm');
+            if (billingForm) {
+                billingForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    createBill();
+                });
+            }
+
+            // Pharmacy form
+            const pharmacyForm = document.getElementById('pharmacyForm');
+            if (pharmacyForm) {
+                pharmacyForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    orderMedicine();
+                });
+            }
+        });
+
+        // Module switching
+        function showModule(moduleName) {
+            const modules = document.querySelectorAll('.module-content');
+            modules.forEach(module => module.classList.remove('active'));
+            
+            const tabs = document.querySelectorAll('.tab-button');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            document.getElementById(moduleName + '-module').classList.add('active');
+            event.target.classList.add('active');
+            
+            // Update statistics when reports module is opened
+            if (moduleName === 'reports') {
+                updateStatistics();
+            }
+        }
+
+        // Logout function
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                // Clear session data
+                sessionStorage.clear();
+                localStorage.clear();
+                
+                // Redirect to innovative login
+                window.location.href = 'innovative_login.html';
+            }
+        }
+
+        // Symptom checker functions
+        function checkSymptoms() {
+            const checkboxes = document.querySelectorAll('input[name="home-symptoms"]:checked');
+            const symptoms = Array.from(checkboxes).map(cb => cb.value);
+            
+            if (symptoms.length === 0) {
+                alert('Please select at least one symptom');
+                return;
+            }
+            
+            const result = analyzeSymptoms(symptoms);
+            displaySymptomResult(result);
+        }
+
+        function analyzeSymptoms(symptoms) {
+            const seriousSymptoms = ['chest_pain', 'shortness_breath'];
+            const moderateSymptoms = ['fever', 'stomach_pain', 'dizziness', 'nausea'];
+            const mildSymptoms = ['headache', 'cough', 'fatigue'];
+            
+            let severity = 'mild';
+            let recommendation = '';
+            let medicines = [];
+            let shouldSeeDoctor = false;
+            
+            if (symptoms.some(s => seriousSymptoms.includes(s))) {
+                severity = 'serious';
+                shouldSeeDoctor = true;
+                recommendation = 'You have serious symptoms that require immediate medical attention.';
+            }
+            else if (symptoms.some(s => moderateSymptoms.includes(s))) {
+                severity = 'moderate';
+                shouldSeeDoctor = true;
+                recommendation = 'You have moderate symptoms that should be evaluated by a doctor.';
+            }
+            else {
+                severity = 'mild';
+                recommendation = 'You have mild symptoms that can be managed with over-the-counter medication.';
+            }
+            
+            medicines = getMedicineRecommendations(symptoms);
+            
+            return {
+                severity: severity,
+                symptoms: symptoms,
+                recommendation: recommendation,
+                medicines: medicines,
+                shouldSeeDoctor: shouldSeeDoctor
+            };
+        }
+
+        function getMedicineRecommendations(symptoms) {
+            const medicineMap = {
+                'fever': ['Paracetamol', 'Ibuprofen'],
+                'headache': ['Paracetamol', 'Aspirin'],
+                'cough': ['Cough Syrup'],
+                'stomach_pain': ['Antacid'],
+                'nausea': ['Anti-nausea medication'],
+                'fatigue': ['Vitamin C', 'Iron supplements'],
+                'dizziness': ['Vitamin B12'],
+                'chest_pain': [],
+                'shortness_breath': []
+            };
+            
+            const recommendedMeds = new Set();
+            symptoms.forEach(symptom => {
+                const meds = medicineMap[symptom] || [];
+                meds.forEach(med => recommendedMeds.add(med));
+            });
+            
+            return Array.from(recommendedMeds);
+        }
+
+        function displaySymptomResult(result) {
+            const resultDiv = document.getElementById('symptom-result');
+            const contentDiv = document.getElementById('recommendation-content');
+            const buttonsDiv = document.getElementById('action-buttons');
+            
+            let severityClass = `severity-${result.severity}`;
+            let severityText = result.severity.charAt(0).toUpperCase() + result.severity.slice(1);
+            
+            contentDiv.innerHTML = `
+                <div class="${severityClass}">
+                    <strong>Severity: ${severityText}</strong>
+                </div>
+                <p><strong>Symptoms:</strong> ${result.symptoms.join(', ').replace(/_/g, ' ')}</p>
+                <p><strong>Recommendation:</strong> ${result.recommendation}</p>
+                ${result.medicines.length > 0 ? `<p><strong>Suggested Medicines:</strong> ${result.medicines.join(', ')}</p>` : ''}
+            `;
+            
+            buttonsDiv.innerHTML = '';
+            
+            if (result.shouldSeeDoctor) {
+                const consultBtn = document.createElement('button');
+                consultBtn.textContent = '📅 Book Appointment';
+                consultBtn.className = 'action-btn';
+                consultBtn.style.background = '#ff6b6b';
+                consultBtn.onclick = () => showModule('appointments');
+                buttonsDiv.appendChild(consultBtn);
+            }
+            
+            if (result.medicines.length > 0) {
+                const pharmacyBtn = document.createElement('button');
+                pharmacyBtn.textContent = '💊 Order Medicine';
+                pharmacyBtn.className = 'action-btn';
+                pharmacyBtn.style.background = '#51cf66';
+                pharmacyBtn.onclick = () => showModule('pharmacy');
+                buttonsDiv.appendChild(pharmacyBtn);
+            }
+            
+            resultDiv.style.display = 'block';
+        }
+
+        // Patient management
+        function addPatient() {
+            const name = document.getElementById('patientName').value;
+            const age = document.getElementById('patientAge').value;
+            const gender = document.getElementById('patientGender').value;
+            const phone = document.getElementById('patientPhone').value;
+            
+            if (!name || !age || !gender || !phone) {
+                alert('Please fill in all fields');
+                return;
+            }
+            
+            const patient = {
+                id: Date.now(),
+                name: name,
+                age: parseInt(age),
+                gender: gender,
+                phone: phone,
+                addedDate: new Date().toLocaleString()
+            };
+            
+            patients.push(patient);
+            
+            alert(`✅ Patient added successfully!\n\nName: ${name}\nAge: ${age}\nGender: ${gender}\nPhone: ${phone}`);
+            
+            document.getElementById('patientForm').reset();
+            displayPatients();
+        }
+
+        function displayPatients() {
+            const patientList = document.getElementById('patientList');
+            
+            if (patients.length === 0) {
+                patientList.innerHTML = '<div style="color: #51cf66;">No patients added yet.</div>';
+                return;
+            }
+            
+            let patientsHTML = '';
+            patients.forEach(patient => {
+                patientsHTML += `
+                    <div class="record-item">
+                        <h4>👤 ${patient.name}</h4>
+                        <p><strong>Age:</strong> ${patient.age}</p>
+                        <p><strong>Gender:</strong> ${patient.gender}</p>
+                        <p><strong>Phone:</strong> ${patient.phone}</p>
+                        <p><strong>Added:</strong> ${patient.addedDate}</p>
+                    </div>
+                `;
+            });
+            
+            patientList.innerHTML = patientsHTML;
+        }
+
+        // Doctor management
+        function addDoctor() {
+            const name = document.getElementById('doctorName').value;
+            const specialization = document.getElementById('doctorSpecialization').value;
+            const department = document.getElementById('doctorDepartment').value;
+            const experience = document.getElementById('doctorExperience').value;
+            
+            if (!name || !specialization || !department || !experience) {
+                alert('Please fill in all fields');
+                return;
+            }
+            
+            const doctor = {
+                id: Date.now(),
+                name: name,
+                specialization: specialization,
+                department: department,
+                experience: parseInt(experience),
+                addedDate: new Date().toLocaleString()
+            };
+            
+            doctors.push(doctor);
+            
+            alert(`✅ Doctor added successfully!\n\nName: Dr. ${name}\nSpecialization: ${specialization}\nDepartment: ${department}\nExperience: ${experience} years`);
+            
+            document.getElementById('doctorForm').reset();
+            displayDoctors();
+        }
+
+        function displayDoctors() {
+            const doctorList = document.getElementById('doctorList');
+            
+            if (doctors.length === 0) {
+                doctorList.innerHTML = '<div style="color: #51cf66;">No doctors added yet.</div>';
+                return;
+            }
+            
+            let doctorsHTML = '';
+            doctors.forEach(doctor => {
+                doctorsHTML += `
+                    <div class="record-item">
+                        <h4>👨‍⚕️ Dr. ${doctor.name}</h4>
+                        <p><strong>Specialization:</strong> ${doctor.specialization}</p>
+                        <p><strong>Department:</strong> ${doctor.department}</p>
+                        <p><strong>Experience:</strong> ${doctor.experience} years</p>
+                        <p><strong>Added:</strong> ${doctor.addedDate}</p>
+                    </div>
+                `;
+            });
+            
+            doctorList.innerHTML = doctorsHTML;
+        }
+
+        // Appointment management
+        function createAppointment() {
+            const name = document.getElementById('appointmentName').value;
+            const doctor = document.getElementById('appointmentDoctor').value;
+            const date = document.getElementById('appointmentDate').value;
+            const type = document.getElementById('appointmentType').value;
+            const notes = document.getElementById('appointmentNotes').value;
+            
+            if (!name || !doctor || !date || !type) {
+                alert('Please fill in all required fields');
+                return;
+            }
+            
+            const appointment = {
+                id: Date.now(),
+                name: name,
+                doctor: doctor,
+                date: new Date(date).toLocaleString(),
+                type: type,
+                notes: notes,
+                status: 'Scheduled',
+                createdDate: new Date().toLocaleString()
+            };
+            
+            appointments.push(appointment);
+            
+            alert(`✅ Appointment created successfully!\n\nName: ${name}\nDoctor: Dr. ${doctor}\nDate: ${appointment.date}\nType: ${type}`);
+            
+            document.getElementById('appointmentForm').reset();
+            displayAppointments();
+        }
+
+        function displayAppointments() {
+            const appointmentList = document.getElementById('appointmentList');
+            
+            if (appointments.length === 0) {
+                appointmentList.innerHTML = '<div style="color: #51cf66;">No appointments created yet.</div>';
+                return;
+            }
+            
+            let appointmentsHTML = '';
+            appointments.forEach(appointment => {
+                appointmentsHTML += `
+                    <div class="record-item">
+                        <h4>📅 ${appointment.name}</h4>
+                        <p><strong>Doctor:</strong> Dr. ${appointment.doctor}</p>
+                        <p><strong>Date:</strong> ${appointment.date}</p>
+                        <p><strong>Type:</strong> ${appointment.type}</p>
+                        <p><strong>Status:</strong> ${appointment.status}</p>
+                        ${appointment.notes ? `<p><strong>Notes:</strong> ${appointment.notes}</p>` : ''}
+                    </div>
+                `;
+            });
+            
+            appointmentList.innerHTML = appointmentsHTML;
+        }
+
+        // Billing management
+        function createBill() {
+            const patient = document.getElementById('billingPatient').value;
+            const amount = document.getElementById('billingAmount').value;
+            const description = document.getElementById('billingDescription').value;
+            
+            if (!patient || !amount || !description) {
+                alert('Please fill in all fields');
+                return;
+            }
+            
+            const bill = {
+                id: Date.now(),
+                patient: patient,
+                amount: parseFloat(amount),
+                description: description,
+                billingDate: new Date().toLocaleString(),
+                status: 'Pending'
+            };
+            
+            bills.push(bill);
+            
+            alert(`✅ Bill created successfully!\n\nPatient: ${patient}\nAmount: $${amount}\nDescription: ${description}`);
+            
+            document.getElementById('billingForm').reset();
+            displayBills();
+        }
+
+        function displayBills() {
+            const billingList = document.getElementById('billingList');
+            
+            if (bills.length === 0) {
+                billingList.innerHTML = '<div style="color: #51cf66;">No bills created yet.</div>';
+                return;
+            }
+            
+            let billsHTML = '';
+            bills.forEach(bill => {
+                billsHTML += `
+                    <div class="record-item">
+                        <h4>💰 Bill for ${bill.patient}</h4>
+                        <p><strong>Amount:</strong> $${bill.amount}</p>
+                        <p><strong>Description:</strong> ${bill.description}</p>
+                        <p><strong>Date:</strong> ${bill.billingDate}</p>
+                        <p><strong>Status:</strong> ${bill.status}</p>
+                    </div>
+                `;
+            });
+            
+            billingList.innerHTML = billsHTML;
+        }
+
+        // Pharmacy management
+        function orderMedicine() {
+            const medicine = document.getElementById('pharmacyMedicine').value;
+            const quantity = document.getElementById('pharmacyQuantity').value;
+            const dosage = document.getElementById('pharmacyDosage').value;
+            const price = document.getElementById('pharmacyPrice').value;
+            const doctor = document.getElementById('pharmacyDoctor').value;
+            
+            if (!medicine || !quantity || !dosage || !price || !doctor) {
+                alert('Please fill in all fields');
+                return;
+            }
+            
+            const order = {
+                id: Date.now(),
+                medicine: medicine,
+                quantity: parseInt(quantity),
+                dosage: dosage,
+                price: parseFloat(price),
+                totalPrice: (parseFloat(price) * parseInt(quantity)).toFixed(2),
+                doctor: doctor,
+                orderDate: new Date().toLocaleString()
+            };
+            
+            pharmacyOrders.push(order);
+            
+            alert(`✅ Medicine ordered successfully!\n\nMedicine: ${medicine}\nQuantity: ${quantity}\nDosage: ${dosage}\nTotal Price: $${order.totalPrice}`);
+            
+            document.getElementById('pharmacyForm').reset();
+            displayPharmacyOrders();
+        }
+
+        function displayPharmacyOrders() {
+            const pharmacyList = document.getElementById('pharmacyList');
+            
+            if (pharmacyOrders.length === 0) {
+                pharmacyList.innerHTML = '<div style="color: #51cf66;">No orders placed yet.</div>';
+                return;
+            }
+            
+            let ordersHTML = '';
+            pharmacyOrders.forEach(order => {
+                ordersHTML += `
+                    <div class="record-item">
+                        <h4>💊 ${order.medicine}</h4>
+                        <p><strong>Quantity:</strong> ${order.quantity}</p>
+                        <p><strong>Dosage:</strong> ${order.dosage}</p>
+                        <p><strong>Price per Unit:</strong> $${order.price}</p>
+                        <p><strong>Total Price:</strong> $${order.totalPrice}</p>
+                        <p><strong>Prescribed by:</strong> Dr. ${order.doctor}</p>
+                        <p><strong>Order Date:</strong> ${order.orderDate}</p>
+                    </div>
+                `;
+            });
+            
+            pharmacyList.innerHTML = ordersHTML;
+        }
+
+        // Statistics update function
+        function updateStatistics() {
+            document.getElementById('totalPatients').textContent = patients.length;
+            document.getElementById('totalDoctors').textContent = doctors.length;
+            document.getElementById('totalAppointments').textContent = appointments.length;
+            document.getElementById('totalPharmacyOrders').textContent = pharmacyOrders.length;
+            
+            const totalRevenue = bills.reduce((sum, bill) => sum + bill.amount, 0) + 
+                                pharmacyOrders.reduce((sum, order) => sum + parseFloat(order.totalPrice), 0);
+            document.getElementById('totalRevenue').textContent = '$' + totalRevenue.toFixed(2);
+        }
+
+        // Report generation functions
+        function generatePatientReport() {
+            let reportContent = 'PATIENTS REPORT\n';
+            reportContent += '================\n\n';
+            reportContent += `Generated on: ${new Date().toLocaleString()}\n`;
+            reportContent += `Total Patients: ${patients.length}\n\n`;
+            
+            if (patients.length === 0) {
+                reportContent += 'No patients found in the system.\n';
+            } else {
+                patients.forEach((patient, index) => {
+                    reportContent += `\n${index + 1}. ${patient.name}\n`;
+                    reportContent += `   Age: ${patient.age}\n`;
+                    reportContent += `   Gender: ${patient.gender}\n`;
+                    reportContent += `   Phone: ${patient.phone}\n`;
+                    reportContent += `   Added: ${patient.addedDate}\n`;
+                });
+            }
+            
+            downloadReport('patients_report.pdf', reportContent);
+        }
+
+        function generateDoctorReport() {
+            let reportContent = 'DOCTORS REPORT\n';
+            reportContent += '===============\n\n';
+            reportContent += `Generated on: ${new Date().toLocaleString()}\n`;
+            reportContent += `Total Doctors: ${doctors.length}\n\n`;
+            
+            if (doctors.length === 0) {
+                reportContent += 'No doctors found in the system.\n';
+            } else {
+                doctors.forEach((doctor, index) => {
+                    reportContent += `\n${index + 1}. Dr. ${doctor.name}\n`;
+                    reportContent += `   Specialization: ${doctor.specialization}\n`;
+                    reportContent += `   Department: ${doctor.department}\n`;
+                    reportContent += `   Experience: ${doctor.experience} years\n`;
+                    reportContent += `   Added: ${doctor.addedDate}\n`;
+                });
+            }
+            
+            downloadReport('doctors_report.pdf', reportContent);
+        }
+
+        function generateAppointmentReport() {
+            let reportContent = 'APPOINTMENTS REPORT\n';
+            reportContent += '====================\n\n';
+            reportContent += `Generated on: ${new Date().toLocaleString()}\n`;
+            reportContent += `Total Appointments: ${appointments.length}\n\n`;
+            
+            if (appointments.length === 0) {
+                reportContent += 'No appointments found in the system.\n';
+            } else {
+                appointments.forEach((appointment, index) => {
+                    reportContent += `\n${index + 1}. ${appointment.name}\n`;
+                    reportContent += `   Doctor: Dr. ${appointment.doctor}\n`;
+                    reportContent += `   Date: ${appointment.date}\n`;
+                    reportContent += `   Type: ${appointment.type}\n`;
+                    reportContent += `   Status: ${appointment.status}\n`;
+                    if (appointment.notes) {
+                        reportContent += `   Notes: ${appointment.notes}\n`;
+                    }
+                });
+            }
+            
+            downloadReport('appointments_report.pdf', reportContent);
+        }
+
+        function generateBillingReport() {
+            let reportContent = 'BILLING REPORT\n';
+            reportContent += '==============\n\n';
+            reportContent += `Generated on: ${new Date().toLocaleString()}\n`;
+            reportContent += `Total Bills: ${bills.length}\n\n`;
+            
+            const totalRevenue = bills.reduce((sum, bill) => sum + bill.amount, 0);
+            reportContent += `Total Revenue: $${totalRevenue.toFixed(2)}\n\n`;
+            
+            if (bills.length === 0) {
+                reportContent += 'No bills found in the system.\n';
+            } else {
+                bills.forEach((bill, index) => {
+                    reportContent += `\n${index + 1}. Bill for ${bill.patient}\n`;
+                    reportContent += `   Amount: $${bill.amount}\n`;
+                    reportContent += `   Description: ${bill.description}\n`;
+                    reportContent += `   Date: ${bill.billingDate}\n`;
+                    reportContent += `   Status: ${bill.status}\n`;
+                });
+            }
+            
+            downloadReport('billing_report.pdf', reportContent);
+        }
+
+        function generatePharmacyReport() {
+            let reportContent = 'PHARMACY REPORT\n';
+            reportContent += '================\n\n';
+            reportContent += `Generated on: ${new Date().toLocaleString()}\n`;
+            reportContent += `Total Orders: ${pharmacyOrders.length}\n\n`;
+            
+            const totalPharmacyRevenue = pharmacyOrders.reduce((sum, order) => sum + parseFloat(order.totalPrice), 0);
+            reportContent += `Total Pharmacy Revenue: $${totalPharmacyRevenue.toFixed(2)}\n\n`;
+            
+            if (pharmacyOrders.length === 0) {
+                reportContent += 'No pharmacy orders found in the system.\n';
+            } else {
+                pharmacyOrders.forEach((order, index) => {
+                    reportContent += `\n${index + 1}. ${order.medicine}\n`;
+                    reportContent += `   Quantity: ${order.quantity}\n`;
+                    reportContent += `   Dosage: ${order.dosage}\n`;
+                    reportContent += `   Price per Unit: $${order.price}\n`;
+                    reportContent += `   Total Price: $${order.totalPrice}\n`;
+                    reportContent += `   Prescribed by: Dr. ${order.doctor}\n`;
+                    reportContent += `   Order Date: ${order.orderDate}\n`;
+                });
+            }
+            
+            downloadReport('pharmacy_report.pdf', reportContent);
+        }
+
+        function generateComprehensiveReport() {
+            let reportContent = 'COMPREHENSIVE HMS REPORT\n';
+            reportContent += '=========================\n\n';
+            reportContent += `Generated on: ${new Date().toLocaleString()}\n\n`;
+            
+            // Summary Statistics
+            reportContent += 'SYSTEM SUMMARY\n';
+            reportContent += '--------------\n';
+            reportContent += `Total Patients: ${patients.length}\n`;
+            reportContent += `Total Doctors: ${doctors.length}\n`;
+            reportContent += `Total Appointments: ${appointments.length}\n`;
+            reportContent += `Total Bills: ${bills.length}\n`;
+            reportContent += `Total Pharmacy Orders: ${pharmacyOrders.length}\n\n`;
+            
+            // Revenue Summary
+            const billingRevenue = bills.reduce((sum, bill) => sum + bill.amount, 0);
+            const pharmacyRevenue = pharmacyOrders.reduce((sum, order) => sum + parseFloat(order.totalPrice), 0);
+            const totalRevenue = billingRevenue + pharmacyRevenue;
+            
+            reportContent += 'REVENUE SUMMARY\n';
+            reportContent += '---------------\n';
+            reportContent += `Billing Revenue: $${billingRevenue.toFixed(2)}\n`;
+            reportContent += `Pharmacy Revenue: $${pharmacyRevenue.toFixed(2)}\n`;
+            reportContent += `Total Revenue: $${totalRevenue.toFixed(2)}\n\n`;
+            
+            // Recent Activity
+            reportContent += 'RECENT ACTIVITY\n';
+            reportContent += '---------------\n';
+            
+            const recentAppointments = appointments.slice(-3);
+            if (recentAppointments.length > 0) {
+                reportContent += 'Recent Appointments:\n';
+                recentAppointments.forEach((apt, index) => {
+                    reportContent += `${index + 1}. ${apt.name} with Dr. ${apt.doctor} on ${apt.date}\n`;
+                });
+            }
+            
+            const recentBills = bills.slice(-3);
+            if (recentBills.length > 0) {
+                reportContent += '\nRecent Bills:\n';
+                recentBills.forEach((bill, index) => {
+                    reportContent += `${index + 1}. ${bill.patient} - $${bill.amount}\n`;
+                });
+            }
+            
+            const recentOrders = pharmacyOrders.slice(-3);
+            if (recentOrders.length > 0) {
+                reportContent += '\nRecent Pharmacy Orders:\n';
+                recentOrders.forEach((order, index) => {
+                    reportContent += `${index + 1}. ${order.medicine} (${order.quantity} units) - $${order.totalPrice}\n`;
+                });
+            }
+            
+            downloadReport('comprehensive_hms_report.pdf', reportContent);
+        }
+
+        function downloadReport(filename, content) {
+            // Create a blob with the content
+            const blob = new Blob([content], { type: 'text/plain' });
+            
+            // Create a download link
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            
+            // Trigger the download
+            document.body.appendChild(a);
+            a.click();
+            
+            // Clean up
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+            
+            alert(`✅ Report "${filename}" generated and downloaded successfully!`);
+        }
+    </script>
+</body>
+</html>

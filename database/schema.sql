@@ -1,0 +1,6 @@
+
+CREATE TABLE Patient (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name VARCHAR(100),
+    diagnosis TEXT
+);
